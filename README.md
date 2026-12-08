@@ -38,7 +38,7 @@ board_recognizer
 1. 在DetectorNode构造了订阅图像和标定参数的`Image_sub_`及`INFO_sub_`节点,及姿态发布，识别状态发布，调试图发布节点
 2. 在`recognizer_node.cpp`中初始化
 3. 通过函数`INFOsubscribe`从订阅的`msg`消息中copy相机的内参和畸变系数
-并记录图像的尺寸
+并记录图像的尺寸;并使用try-catch语句处理可能的报错，防止终止整个程序
 4. 若收到的`msg`图片合法(尺寸与`INFOsnscribe`中记录的一致)，使用`cv_bridge::toCvShare()`函数将`msg`消息转换为`cv::Mat`矩阵.
 
 #### 2.1.2 定时器的实现
@@ -47,7 +47,7 @@ board_recognizer
 
 
 ### 2.2 解算
-
+0. 使用`cv::aruco::DICT_4X4_50`字典以及板参数创建`Chauco`板子，使用默认`cv::aruco::DetectorParameters`参数
 1. 使用`cv::aruco::detectMarkers()`函数解算每个ArUco码的ID及角点位置
 2. 将`markerCorners`, `markerIDs`代入`cv::aruco::interpolateCornersCharuco()`插值角点，得到charuco的角点和ID
 3. 将`charucoCorner`, `charucoID`代入`cv::aruco::estimatePoseCharucoBoard()`进行位姿估计，得到`tvec`和`rvec`(原点为板角)
@@ -84,6 +84,7 @@ board_recognizer
 
 1. 使用`cv_bridge::CvImage().toImageMsg()`将`cv::Mat`转为ROS2`msg`消息
 2. `Image_pub_`节点publish
+
 
 ### 2.x 几个重要功能函数
 
